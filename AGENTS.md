@@ -1,4 +1,4 @@
-> **Fork:** this checkout is `appboypov/plannotator`, a fork of upstream Plannotator. Read `fork/README.md` first: it owns the fork rules, the Crabbox check and upstream updates. Changes are OpenSpec changes in `openspec/`.
+> **Fork:** this checkout is `appboypov/plannotator`, a fork of upstream Plannotator. Read `fork/README.md` first: it owns the fork rules, the fork check and upstream updates; `docs/checks.md` names the check's command. Changes are OpenSpec changes in `openspec/`.
 
 # Plannotator
 

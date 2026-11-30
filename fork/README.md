@@ -133,13 +133,13 @@ Code: `packages/server/review-service/` and `apps/hook/server/serve-command.ts`.
 
 ## Check
 
-GitHub Actions is off for this fork. The check runs on the VPS through Crabbox:
+GitHub Actions is off for this fork. The check runs straight in the checkout, as [`docs/checks.md`](../docs/checks.md) names it:
 
 ```sh
-crabbox job run check
+bun fork/ci-check.ts
 ```
 
-`fork/ci-check.ts` runs the `run` steps of upstream's `test` job in `.github/workflows/test.yml`, in order, with GitHub's bash flags. It removes `CI` from the steps' environment: upstream tests read it as GitHub's runner image and then demand PowerShell. Steps that use a GitHub action (`uses:`) are skipped; checkout and Bun come from Crabbox. The same command runs locally with `bun fork/ci-check.ts`.
+`fork/ci-check.ts` runs the `run` steps of upstream's `test` job in `.github/workflows/test.yml`, in order, with GitHub's bash flags. It removes `CI` from the steps' environment: upstream tests read it as GitHub's runner image and then demand PowerShell. Steps that use a GitHub action (`uses:`) are skipped; the checkout itself and the Bun on this Mac stand in for them.
 
 ### End-to-end against the installed service
 
@@ -149,7 +149,7 @@ crabbox job run check
 bun test ./fork/e2e/service.e2e.ts
 ```
 
-It checks that health names the LaunchAgent and the installed binary's version, that two documents stay open at once on their own pages, that a Remark sent while no one listens reaches a later listener, that `plannotator annotate --gate --json` prints `{"decision":"approved"}` when the page approves, and that the public door answers 404 for a `local` Review and 200 once it is `public`. Each scenario writes scratch files under the temp folder and cancels its Reviews after; the cancelled Reviews stay in the list. The file name matches none of `bun test`'s globs, so upstream's `bun test` and the Crabbox check never run it. It never skips: with the service stopped every scenario fails.
+It checks that health names the LaunchAgent and the installed binary's version, that two documents stay open at once on their own pages, that a Remark sent while no one listens reaches a later listener, that `plannotator annotate --gate --json` prints `{"decision":"approved"}` when the page approves, and that the public door answers 404 for a `local` Review and 200 once it is `public`. Each scenario writes scratch files under the temp folder and cancels its Reviews after; the cancelled Reviews stay in the list. The file name matches none of `bun test`'s globs, so upstream's `bun test` and the fork check never run it. It never skips: with the service stopped every scenario fails.
 
 ## Update
 
@@ -157,5 +157,5 @@ It checks that health names the LaunchAgent and the installed binary's version, 
 
 1. `git fetch upstream --tags` and pick the latest published release on GitHub (a tag without a release is not taken).
 2. In a worktree on a new branch from `main`: `git merge <tag>`; resolve conflicts with the fork rules above (upstream's version of a file, with the fork's call site put back).
-3. `crabbox job run check`, then a pull request to `main`, merged.
+3. `bun fork/ci-check.ts`, then a pull request to `main`, merged.
 4. `git pull --ff-only` here, then `bun run setup` in `~/Repos/Plugins/omp-plannotator-review`: it builds this checkout, runs `service install` and waits for health. `plannotator --version` and `/plannotator/health` then print the same version.
