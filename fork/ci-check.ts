@@ -3,7 +3,7 @@
  * .github/workflows/test.yml, in order, with the bash flags of GitHub's Linux
  * runner. The steps run without CI in their environment: upstream tests read it
  * as "GitHub's runner image" and then demand tools only that image has (PowerShell).
- * GitHub Actions is off for this fork; Crabbox runs this (`crabbox job run check`).
+ * GitHub Actions is off for this fork; this runs straight in the checkout as docs/checks.md names it.
  * See fork/README.md and adr/0003-fork-owned-code-and-checks.md.
  */
 import { resolve } from "node:path";
